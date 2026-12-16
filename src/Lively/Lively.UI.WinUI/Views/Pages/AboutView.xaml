@@ -63,6 +63,9 @@
                         <HyperlinkButton NavigateUri="https://github.com/everything411" ToolTipService.ToolTip="everything411 ">
                             <PersonPicture Width="35" ProfilePicture="https://avatars.githubusercontent.com/everything411" />
                         </HyperlinkButton>
+                        <HyperlinkButton NavigateUri="https://github.com/wallfire23/lively-seamless-playlist" ToolTipService.ToolTip="wallfire23 (seamless playlist fork)">
+                            <PersonPicture Width="35" ProfilePicture="https://avatars.githubusercontent.com/wallfire23" />
+                        </HyperlinkButton>
                     </StackPanel>
                 </StackPanel>
 
