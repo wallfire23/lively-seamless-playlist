@@ -7,6 +7,7 @@
 > - **No sound setting** (on by default): video wallpapers open no audio output at all.
 > - **Next in Playlist** item in the tray menu.
 > - **Clearer delete prompt:** explains that Delete removes only Lively's own copy, not the original file.
+> - **Official update checks turned off**, so the official installer never replaces this build. Ready-to-run downloads are on this fork's Releases page.
 > - `dev-build.ps1`: builds the core and the app and assembles a runnable dev copy.
 >
 > These changes were written with AI assistance (Claude Code) and directed and tested by the fork's owner.

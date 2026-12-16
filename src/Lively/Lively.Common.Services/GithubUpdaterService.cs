@@ -10,6 +10,8 @@ namespace Lively.Common.Services
 {
     public sealed class GithubUpdaterService : IAppUpdaterService
     {
+        private static readonly bool IsUnofficialFork = true;
+
         //in milliseconds
         private readonly int fetchDelayError = 30 * 60 * 1000; //30min
         private readonly int fetchDelayRepeat = 12 * 60 * 60 * 1000; //12hr
@@ -64,6 +66,10 @@ namespace Lively.Common.Services
 
         public async Task<AppUpdateStatus> CheckUpdate(int fetchDelay)
         {
+            // Unofficial fork: never check the official Lively releases, whose installer would replace this build.
+            if (IsUnofficialFork)
+                return AppUpdateStatus.notchecked;
+
             // msix already has built-in updater Or skip on debugging.
             if (PackageUtil.IsRunningAsPackaged || BuildInfoUtil.IsDebugBuild())
                 return AppUpdateStatus.notchecked;
@@ -110,6 +116,9 @@ namespace Lively.Common.Services
 
         public async Task<(Uri Url, string FileName, Version AppVersion)> GetLatestRelease(bool isBeta)
         {
+            if (IsUnofficialFork)
+                throw new InvalidOperationException("Official Lively updates are turned off in this unofficial fork.");
+
             var userName = "rocksdanister";
             var repositoryName = isBeta ? "lively-beta" : "lively";
             var gitRelease = await GithubUtil.GetLatestRelease(userName, repositoryName);
