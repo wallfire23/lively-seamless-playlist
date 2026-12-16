@@ -8,6 +8,7 @@ using Lively.Grpc.Common.Proto.Settings;
 using Lively.Helpers;
 using Lively.Models;
 using Lively.Models.Enums;
+using Lively.Services;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -27,6 +28,7 @@ namespace Lively.RPC
         private readonly IRunnerService runner;
         private readonly IResourceService i18n;
         private readonly ISystray sysTray;
+        private readonly IPlaylistService playlist;
 
         private readonly object appRulesWriteLock = new object();
         private readonly object settingsWriteLock = new object();
@@ -37,8 +39,10 @@ namespace Lively.RPC
             IRunnerService runner,
             ISystray sysTray,
             IResourceService i18n,
-            ITransparentTbService ttbService)
+            ITransparentTbService ttbService,
+            IPlaylistService playlist)
         {
+            this.playlist = playlist;
             this.displayManager = displayManager;
             this.userSettings = userSettings;
             this.desktopCore = desktopCore;
@@ -206,6 +210,19 @@ namespace Lively.RPC
             userSettings.Settings.SelectedAudioOutputDisplay = displayManager.DisplayMonitors.FirstOrDefault(x => req.SelectedAudioOutputDisplay.DeviceId == x.DeviceId) ?? displayManager.PrimaryDisplayMonitor;
             userSettings.Settings.IsRestartAfterLockscreen = req.RestartAfterLockscreen;
 
+            var isPlaylistTurnedOn = req.PlaylistEnabled && !userSettings.Settings.PlaylistEnabled;
+            userSettings.Settings.PlaylistEnabled = req.PlaylistEnabled;
+            userSettings.Settings.PlaylistIntervalMinutes = req.PlaylistIntervalMinutes > 0 ? req.PlaylistIntervalMinutes : 30;
+            userSettings.Settings.PlaylistShuffle = req.PlaylistShuffle;
+            if (isPlaylistTurnedOn)
+            {
+                // Start right away; the current wallpaper was loaded looping, the next ones play to the end.
+                _ = Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Normal, new ThreadStart(async delegate
+                {
+                    await playlist.NextAsync();
+                }));
+            }
+
             try
             {
                 return Task.FromResult(new Empty());
@@ -345,6 +362,9 @@ namespace Lively.RPC
                     }
                 },
                 RestartAfterLockscreen = settings.IsRestartAfterLockscreen,
+                PlaylistEnabled = settings.PlaylistEnabled,
+                PlaylistIntervalMinutes = settings.PlaylistIntervalMinutes,
+                PlaylistShuffle = settings.PlaylistShuffle,
             };
             return Task.FromResult(resp);
         }

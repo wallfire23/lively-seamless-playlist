@@ -66,7 +66,78 @@ namespace Lively.UI.Shared.ViewModels
             IsWebDebuggingEnabled = !string.IsNullOrEmpty(WebDebuggingPort);
             CefDiskCache = userSettings.Settings.CefDiskCache;
             // AudioDevices is populated only when IsShowAudioDevices is true for better UX.
+            IsPlaylistEnabled = userSettings.Settings.PlaylistEnabled;
+            IsPlaylistShuffle = userSettings.Settings.PlaylistShuffle;
+            SelectedPlaylistIntervalIndex = GetPlaylistIntervalIndex(userSettings.Settings.PlaylistIntervalMinutes);
         }
+
+        #region playlist
+
+        /// <summary>
+        /// Choices for the playlist interval, in minutes (5 min to 1 day).
+        /// </summary>
+        private static readonly int[] playlistIntervals = [5, 10, 15, 30, 60, 360, 1440];
+
+        private bool _isPlaylistEnabled;
+        public bool IsPlaylistEnabled
+        {
+            get => _isPlaylistEnabled;
+            set
+            {
+                if (userSettings.Settings.PlaylistEnabled != value)
+                {
+                    userSettings.Settings.PlaylistEnabled = value;
+                    UpdateSettingsConfigFile();
+                }
+                SetProperty(ref _isPlaylistEnabled, value);
+            }
+        }
+
+        private bool _isPlaylistShuffle;
+        public bool IsPlaylistShuffle
+        {
+            get => _isPlaylistShuffle;
+            set
+            {
+                if (userSettings.Settings.PlaylistShuffle != value)
+                {
+                    userSettings.Settings.PlaylistShuffle = value;
+                    UpdateSettingsConfigFile();
+                }
+                SetProperty(ref _isPlaylistShuffle, value);
+            }
+        }
+
+        private int _selectedPlaylistIntervalIndex;
+        public int SelectedPlaylistIntervalIndex
+        {
+            get => _selectedPlaylistIntervalIndex;
+            set
+            {
+                if (value < 0 || value >= playlistIntervals.Length)
+                    return;
+
+                if (userSettings.Settings.PlaylistIntervalMinutes != playlistIntervals[value])
+                {
+                    userSettings.Settings.PlaylistIntervalMinutes = playlistIntervals[value];
+                    UpdateSettingsConfigFile();
+                }
+                SetProperty(ref _selectedPlaylistIntervalIndex, value);
+            }
+        }
+
+        private static int GetPlaylistIntervalIndex(int minutes)
+        {
+            // Closest choice at or above the stored value, so a hand-edited value still maps sensibly.
+            for (int i = 0; i < playlistIntervals.Length; i++)
+            {
+                if (minutes <= playlistIntervals[i])
+                    return i;
+            }
+            return playlistIntervals.Length - 1;
+        }
+
+        #endregion //playlist
 
         private bool _isDesktopAutoWallpaper;
         public bool IsDesktopAutoWallpaper

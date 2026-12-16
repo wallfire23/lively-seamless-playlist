@@ -559,54 +559,25 @@ namespace Lively.Commandline
 
         private IEnumerable<LibraryModel> GetWallpapers()
         {
-            var dir = new List<string[]>();
-            string[] folderPaths = {
-                Path.Combine(userSettings.Settings.WallpaperDir, Constants.CommonPartialPaths.WallpaperInstallDir),
-                Path.Combine(userSettings.Settings.WallpaperDir, Constants.CommonPartialPaths.WallpaperInstallTempDir)
-            };
-            for (int i = 0; i < folderPaths.Count(); i++)
+            foreach (var folder in WallpaperLibraryUtil.GetWallpaperFolders(userSettings.Settings.WallpaperDir))
             {
+                LibraryModel libItem = null;
                 try
                 {
-                    dir.Add(Directory.GetDirectories(folderPaths[i], "*", SearchOption.TopDirectoryOnly));
+                    libItem = wallpaperLibraryFactory.CreateFromDirectory(folder);
                 }
-                catch { /* TODO */ }
-            }
+                catch { }
 
-            for (int i = 0; i < dir.Count; i++)
-            {
-                for (int j = 0; j < dir[i].Length; j++)
+                if (libItem != null)
                 {
-                    LibraryModel libItem = null;
-                    try
-                    {
-                        libItem = wallpaperLibraryFactory.CreateFromDirectory(dir[i][j]);
-                    }
-                    catch { }
-
-                    if (libItem != null)
-                    {
-                        yield return libItem;
-                    }
+                    yield return libItem;
                 }
             }
         }
 
         private IEnumerable<LibraryModel> GetRandomWallpaper()
         {
-            var dir = new List<string>();
-            string[] folderPaths = {
-                Path.Combine(userSettings.Settings.WallpaperDir, Constants.CommonPartialPaths.WallpaperInstallDir),
-                Path.Combine(userSettings.Settings.WallpaperDir, Constants.CommonPartialPaths.WallpaperInstallTempDir)
-            };
-            for (int i = 0; i < folderPaths.Count(); i++)
-            {
-                try
-                {
-                    dir.AddRange(Directory.GetDirectories(folderPaths[i], "*", SearchOption.TopDirectoryOnly));
-                }
-                catch { /* TODO */ }
-            }
+            var dir = WallpaperLibraryUtil.GetWallpaperFolders(userSettings.Settings.WallpaperDir);
 
             //Fisher-Yates shuffle
             int n = dir.Count;

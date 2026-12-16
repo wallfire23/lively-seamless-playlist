@@ -28,7 +28,7 @@ namespace Lively.Core.Wallpapers
     /// <br> https://github.com/mpv-player/mpv/blob/master/DOCS/man/ipc.rst </br>
     /// <br> https://mpv.io/manual/master/  </br>
     /// </summary>
-    public class VideoMpvPlayer : IWallpaper
+    public class VideoMpvPlayer : IWallpaper, IPlayToEndWallpaper
     {
         /// <summary>
         /// Mpv player json ipc command.
@@ -71,15 +71,58 @@ namespace Lively.Core.Wallpapers
 
         public bool IsExited { get; private set; }
 
+        public bool IsPlayToEnd { get; }
+
+        public event EventHandler NearingEnd;
+        public event EventHandler Ended;
+
+        private readonly TaskCompletionSource firstFrameTcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        // Markers printed by the playlist script, see PlaylistScript.
+        private const string FirstFrameMarker = "LIVELY_PLAYLIST_FIRSTFRAME";
+        private const string NearingEndMarker = "LIVELY_PLAYLIST_NEAREND";
+        private const string EndedMarker = "LIVELY_PLAYLIST_EOF";
+        private static readonly object scriptWriteLock = new();
+        // Seconds before the end to report NearingEnd.
+        private const double NearingEndSeconds = 5;
+        private const string PlaylistScript =
+@"-- Lively playlist: reports playback progress on stdout.
+local near_end_sent = false
+local first_frame_sent = false
+mp.register_event('file-loaded', function()
+    near_end_sent = false
+    first_frame_sent = false
+end)
+mp.register_event('playback-restart', function()
+    if not first_frame_sent then
+        first_frame_sent = true
+        print('" + FirstFrameMarker + @"')
+    end
+end)
+mp.observe_property('time-remaining', 'number', function(_, remaining)
+    if remaining ~= nil and remaining <= NEAR_END_SECONDS and not near_end_sent then
+        near_end_sent = true
+        print('" + NearingEndMarker + @"')
+    end
+end)
+mp.observe_property('eof-reached', 'bool', function(_, eof)
+    if eof then
+        print('" + EndedMarker + @"')
+    end
+end)
+";
+
         public VideoMpvPlayer(string path,
             LibraryModel model,
             DisplayMonitor display,
             string livelyPropertyPath,
             bool isHwAccel = true,
             bool isWindowed = false,
-            TargetColorspaceHintMode colorSpaceMode = TargetColorspaceHintMode.target)
+            TargetColorspaceHintMode colorSpaceMode = TargetColorspaceHintMode.target,
+            bool playToEnd = false)
         {
             LivelyPropertyCopyPath = livelyPropertyPath;
+            var playlistScriptPath = playToEnd ? TryWritePlaylistScript() : null;
+            IsPlayToEnd = playlistScriptPath != null;
 
             ipcServerName = "mpvsocket" + Path.GetRandomFileName();
             var configDir = GetConfigDir();
@@ -89,8 +132,16 @@ namespace Lively.Core.Wallpapers
             cmdArgs.Append("--volume=0 ");
             // Disable progress message, ref: https://mpv.io/manual/master/#options-msg-level
             cmdArgs.Append("--msg-level=all=info ");
-            // Alternative: --loop-file=inf
-            cmdArgs.Append("--loop-file ");
+            if (IsPlayToEnd)
+            {
+                // Playlist: play once, hold the last frame and report progress.
+                cmdArgs.Append("--script=\"" + playlistScriptPath + "\" ");
+            }
+            else
+            {
+                // Alternative: --loop-file=inf
+                cmdArgs.Append("--loop-file ");
+            }
             // Do not close after media end
             cmdArgs.Append("--keep-open ");
             // Disable SystemMediaTransportControls, Jul 2024 change: https://github.com/mpv-player/mpv/pull/14338
@@ -369,6 +420,45 @@ namespace Lively.Core.Wallpapers
             if (!string.IsNullOrEmpty(e.Data))
             {
                 Logger.Info($"Mpv{uniqueId}: {e.Data}");
+
+                if (IsPlayToEnd)
+                {
+                    if (e.Data.Contains(EndedMarker))
+                        Ended?.Invoke(this, EventArgs.Empty);
+                    else if (e.Data.Contains(NearingEndMarker))
+                        NearingEnd?.Invoke(this, EventArgs.Empty);
+                    else if (e.Data.Contains(FirstFrameMarker))
+                        firstFrameTcs.TrySetResult();
+                }
+            }
+        }
+
+        public async Task WaitForFirstFrameAsync(TimeSpan timeout)
+        {
+            if (!IsPlayToEnd)
+                return;
+
+            await Task.WhenAny(firstFrameTcs.Task, Task.Delay(timeout));
+        }
+
+        private static string TryWritePlaylistScript()
+        {
+            try
+            {
+                var scriptPath = Path.Combine(Constants.CommonPaths.TempVideoDir, "lively-playlist.lua");
+                var content = PlaylistScript.Replace("NEAR_END_SECONDS", NearingEndSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                lock (scriptWriteLock)
+                {
+                    Directory.CreateDirectory(Constants.CommonPaths.TempVideoDir);
+                    if (!File.Exists(scriptPath) || File.ReadAllText(scriptPath) != content)
+                        File.WriteAllText(scriptPath, content);
+                }
+                return scriptPath;
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Failed to write playlist script, video will loop: {ex.Message}");
+                return null;
             }
         }
 

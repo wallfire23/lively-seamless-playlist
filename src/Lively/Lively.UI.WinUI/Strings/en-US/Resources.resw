@@ -1298,4 +1298,46 @@ If still not working, close &amp; start Lively again/restart windows.
   <data name="RestartWallpaperAfterLockscreen.Header" xml:space="preserve">
     <value>Restart wallpaper when returning from lock screen</value>
   </data>
+  <data name="PlaylistGroup.Text" xml:space="preserve">
+    <value>Playlist</value>
+  </data>
+  <data name="Playlist.Header" xml:space="preserve">
+    <value>Play all wallpapers</value>
+  </data>
+  <data name="Playlist.Description" xml:space="preserve">
+    <value>Cycle through every wallpaper in the library. Videos play once to the end and flow straight into the next one.</value>
+  </data>
+  <data name="PlaylistShuffle.Header" xml:space="preserve">
+    <value>Shuffle</value>
+  </data>
+  <data name="PlaylistShuffle.Description" xml:space="preserve">
+    <value>Random order, every wallpaper plays once before any repeats. Off plays in order of title.</value>
+  </data>
+  <data name="PlaylistInterval.Header" xml:space="preserve">
+    <value>Change other wallpapers every</value>
+  </data>
+  <data name="PlaylistInterval.Description" xml:space="preserve">
+    <value>For wallpapers that have no end, such as web pages. Videos change when they finish.</value>
+  </data>
+  <data name="PlaylistInterval5Min.Content" xml:space="preserve">
+    <value>5 minutes</value>
+  </data>
+  <data name="PlaylistInterval10Min.Content" xml:space="preserve">
+    <value>10 minutes</value>
+  </data>
+  <data name="PlaylistInterval15Min.Content" xml:space="preserve">
+    <value>15 minutes</value>
+  </data>
+  <data name="PlaylistInterval30Min.Content" xml:space="preserve">
+    <value>30 minutes</value>
+  </data>
+  <data name="PlaylistInterval1Hour.Content" xml:space="preserve">
+    <value>1 hour</value>
+  </data>
+  <data name="PlaylistInterval6Hours.Content" xml:space="preserve">
+    <value>6 hours</value>
+  </data>
+  <data name="PlaylistInterval1Day.Content" xml:space="preserve">
+    <value>1 day</value>
+  </data>
 </root>

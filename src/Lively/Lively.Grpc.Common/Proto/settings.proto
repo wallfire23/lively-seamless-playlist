@@ -84,6 +84,9 @@ message SettingsDataModel {
     GetScreensResponse selected_audio_output_display = 72;
     string visualizer_audio_device_id = 73;
     bool restart_after_lockscreen = 74;
+    bool playlist_enabled = 75;
+    int32 playlist_interval_minutes = 76;
+    bool playlist_shuffle = 77;
 }
 
 message AppRulesSettings {

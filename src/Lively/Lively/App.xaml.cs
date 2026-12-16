@@ -176,6 +176,7 @@ namespace Lively
             {
                 // Restore wallpaper(s) from previous run.
                 Services.GetRequiredService<IDesktopCore>().RestoreWallpaper();
+                Services.GetRequiredService<IPlaylistService>().Start();
             }
 
             // First run setup wizard show.
@@ -228,6 +229,7 @@ namespace Lively
                 .AddSingleton<IDisplayManager, DisplayManager>()
                 .AddSingleton<IScreensaverService, ScreensaverService>()
                 .AddSingleton<IPlayback, Playback>()
+                .AddSingleton<IPlaylistService, PlaylistService>()
                 .AddSingleton<IRunnerService, RunnerService>()
                 .AddSingleton<ISystray, Systray>()
                 .AddSingleton<IAppUpdaterService, GithubUpdaterService>()

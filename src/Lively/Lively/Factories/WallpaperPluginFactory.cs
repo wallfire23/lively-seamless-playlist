@@ -100,7 +100,9 @@ namespace Lively.Factories
                                 lpFactory.CreateLivelyPropertyFolder(model, display, arrangement, userSettings),
                                 userSettings.Settings.VideoPlayerHwAccel,
                                 isWindowed: isWindowed,
-                                userSettings.Settings.VideoTargetColorSpaceMode);
+                                userSettings.Settings.VideoTargetColorSpaceMode,
+                                // Playlist advances when the video ends; previews keep looping.
+                                playToEnd: userSettings.Settings.PlaylistEnabled && !isWindowed);
                         case LivelyMediaPlayer.vlc:
                             return new VideoVlcPlayer(model.FilePath, 
                                 model, 

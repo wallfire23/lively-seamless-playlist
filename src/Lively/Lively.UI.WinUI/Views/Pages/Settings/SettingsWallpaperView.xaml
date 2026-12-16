@@ -17,6 +17,43 @@
     <Grid>
         <ScrollViewer x:Name="scrollViewer">
             <StackPanel Margin="10,25,10,5" Spacing="{StaticResource SettingGroupControlSpacing}">
+                <!--  Playlist  -->
+                <StackPanel>
+                    <TextBlock
+                        x:Uid="PlaylistGroup"
+                        Margin="0,0,0,10"
+                        FontWeight="SemiBold" />
+
+                    <controls:SettingsExpander x:Uid="Playlist" IsExpanded="True">
+                        <controls:SettingsExpander.HeaderIcon>
+                            <FontIcon Glyph="&#xE8FD;" />
+                        </controls:SettingsExpander.HeaderIcon>
+                        <ToggleSwitch IsOn="{Binding IsPlaylistEnabled, Mode=TwoWay}" />
+                        <controls:SettingsExpander.Items>
+                            <controls:SettingsCard x:Uid="PlaylistShuffle" IsEnabled="{Binding IsPlaylistEnabled, Mode=OneWay}">
+                                <controls:SettingsCard.HeaderIcon>
+                                    <FontIcon Glyph="&#xE8B1;" />
+                                </controls:SettingsCard.HeaderIcon>
+                                <ToggleSwitch IsOn="{Binding IsPlaylistShuffle, Mode=TwoWay}" />
+                            </controls:SettingsCard>
+                            <controls:SettingsCard x:Uid="PlaylistInterval" IsEnabled="{Binding IsPlaylistEnabled, Mode=OneWay}">
+                                <controls:SettingsCard.HeaderIcon>
+                                    <FontIcon Glyph="&#xE916;" />
+                                </controls:SettingsCard.HeaderIcon>
+                                <ComboBox MinWidth="{StaticResource SettingActionControlMinWidth}" SelectedIndex="{Binding SelectedPlaylistIntervalIndex, Mode=TwoWay}">
+                                    <ComboBoxItem x:Uid="PlaylistInterval5Min" />
+                                    <ComboBoxItem x:Uid="PlaylistInterval10Min" />
+                                    <ComboBoxItem x:Uid="PlaylistInterval15Min" />
+                                    <ComboBoxItem x:Uid="PlaylistInterval30Min" />
+                                    <ComboBoxItem x:Uid="PlaylistInterval1Hour" />
+                                    <ComboBoxItem x:Uid="PlaylistInterval6Hours" />
+                                    <ComboBoxItem x:Uid="PlaylistInterval1Day" />
+                                </ComboBox>
+                            </controls:SettingsCard>
+                        </controls:SettingsExpander.Items>
+                    </controls:SettingsExpander>
+                </StackPanel>
+
                 <!--  Appearnace and Behaviour  -->
                 <StackPanel>
                     <TextBlock

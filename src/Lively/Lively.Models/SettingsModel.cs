@@ -142,6 +142,18 @@ namespace Lively.Models
         public DisplayMonitor SelectedAudioOutputDisplay { get; set; }
         public bool IsRestartAfterLockscreen { get; set; }
         public bool IsWorkerWParent { get; set; }
+        /// <summary>
+        /// Automatically cycle through all library wallpapers.
+        /// </summary>
+        public bool PlaylistEnabled { get; set; }
+        /// <summary>
+        /// Time between wallpaper changes, in minutes.
+        /// </summary>
+        public int PlaylistIntervalMinutes { get; set; }
+        /// <summary>
+        /// True: shuffled pass through the library (no repeats until all are played); False: library order by title.
+        /// </summary>
+        public bool PlaylistShuffle { get; set; }
 
         public SettingsModel()
         {
@@ -233,6 +245,9 @@ namespace Lively.Models
             DisplayAudioOutput = DisplayAudioMode.all;
             IsRestartAfterLockscreen = false;
             IsWorkerWParent = false;
+            PlaylistEnabled = false;
+            PlaylistIntervalMinutes = 30;
+            PlaylistShuffle = true;
         }
     }
 }

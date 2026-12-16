@@ -38,6 +38,14 @@ namespace Lively.Core
         private readonly SemaphoreSlim semaphoreSlimWallpaperLoadingLock = new(1, 1);
         private readonly List<IWallpaper> wallpapers = new(2);
         public ReadOnlyCollection<IWallpaper> Wallpapers => wallpapers.AsReadOnly();
+        /// <summary>
+        /// Playlist wallpapers loaded underneath the current ones, not yet visible.
+        /// </summary>
+        private readonly List<IWallpaper> preparedWallpapers = new();
+        /// <summary>
+        /// Last volume applied to all wallpapers by playback monitor, used to start prepared wallpapers at the right level.
+        /// </summary>
+        private int? lastGlobalVolume;
         private IntPtr workerW, progman, shellDLL_DefView, original_WorkerW;
         public IntPtr DesktopWorkerW => workerW;
         private bool disposedValue;
@@ -425,6 +433,139 @@ namespace Lively.Core
             {
                 semaphoreSlimWallpaperLoadingLock.Release();
             }
+        }
+
+        public async Task<IWallpaper> PrepareWallpaperAsync(LibraryModel wallpaper, DisplayMonitor display)
+        {
+            var arrangement = userSettings.Settings.WallpaperArrangement;
+            // Duplicate runs one instance per screen in sync, not supported.
+            if (arrangement == WallpaperArrangement.duplicate)
+                return null;
+
+            await semaphoreSlimWallpaperLoadingLock.WaitAsync();
+            IWallpaper prepared = null;
+            try
+            {
+                Logger.Info($"Preparing wallpaper: {wallpaper.Title} | {wallpaper.FilePath}");
+                if (!watchdog.IsRunning)
+                    watchdog.Start();
+
+                prepared = wallpaperFactory.CreateWallpaper(wallpaper, display, arrangement);
+                prepared.Exited += Wallpaper_Exited;
+                prepared.Loaded += Wallpaper_Loaded;
+                await prepared.ShowAsync();
+
+                var attached = arrangement == WallpaperArrangement.span ?
+                    TrySetWallpaperSpanScreen(prepared.Handle) : TrySetWallpaperPerScreen(prepared.Handle, prepared.Screen);
+                if (!attached)
+                    Logger.Error("Failed to set prepared wallpaper as child of WorkerW");
+
+                // Keep it directly underneath the wallpaper on screen so it renders out of sight.
+                var onScreen = arrangement == WallpaperArrangement.span ?
+                    wallpapers.FirstOrDefault() : wallpapers.FirstOrDefault(x => x.Screen.Equals(display));
+                if (onScreen != null && onScreen.Handle != IntPtr.Zero)
+                {
+                    NativeMethods.SetWindowPos(prepared.Handle, onScreen.Handle.ToInt32(), 0, 0, 0, 0,
+                        (int)(NativeMethods.SetWindowPosFlags.SWP_NOMOVE | NativeMethods.SetWindowPosFlags.SWP_NOSIZE | NativeMethods.SetWindowPosFlags.SWP_NOACTIVATE));
+                }
+
+                if (prepared.Pid is int pid)
+                    watchdog.Add(pid);
+
+                if (prepared is IPlayToEndWallpaper playToEnd)
+                    await playToEnd.WaitForFirstFrameAsync(TimeSpan.FromSeconds(10));
+                // Let the first frame present in its new parent window.
+                await Task.Delay(200);
+                prepared.Pause();
+                prepared.SetPlaybackPos(0, PlaybackPosType.absolutePercent);
+
+                preparedWallpapers.Add(prepared);
+                return prepared;
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Failed to prepare wallpaper: {ex}");
+                if (prepared != null)
+                {
+                    if (prepared.Pid is int pid)
+                        watchdog.Remove(pid);
+                    prepared.Terminate();
+                    prepared.Dispose();
+                }
+                return null;
+            }
+            finally
+            {
+                semaphoreSlimWallpaperLoadingLock.Release();
+            }
+        }
+
+        public async Task<bool> CommitPreparedWallpaperAsync(IWallpaper prepared)
+        {
+            await semaphoreSlimWallpaperLoadingLock.WaitAsync();
+            try
+            {
+                if (!preparedWallpapers.Remove(prepared))
+                    return false;
+
+                if (prepared.IsExited)
+                {
+                    prepared.Dispose();
+                    return false;
+                }
+
+                Logger.Info($"Switching to prepared wallpaper: {prepared.Model.Title}");
+                var outgoing = userSettings.Settings.WallpaperArrangement == WallpaperArrangement.span ?
+                    wallpapers.ToList() : wallpapers.FindAll(x => x.Screen.Equals(prepared.Screen));
+
+                if (lastGlobalVolume is int volume)
+                    prepared.SetVolume(volume);
+                prepared.Play();
+                // Hide (instant) rather than close, so there is no frame where neither is visible.
+                foreach (var item in outgoing)
+                {
+                    if (item.Handle != IntPtr.Zero)
+                        NativeMethods.ShowWindow(item.Handle, (uint)NativeMethods.SHOWWINDOW.SW_HIDE);
+                }
+                foreach (var item in outgoing)
+                {
+                    if (item.Pid is int pid)
+                        watchdog.Remove(pid);
+                    item.Close();
+                    item.Dispose();
+                }
+                wallpapers.RemoveAll(x => outgoing.Contains(x));
+                wallpapers.Add(prepared);
+                WallpaperChanged?.Invoke(this, EventArgs.Empty);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Failed to switch to prepared wallpaper: {ex}");
+                return false;
+            }
+            finally
+            {
+                semaphoreSlimWallpaperLoadingLock.Release();
+            }
+        }
+
+        public void DiscardPreparedWallpaper(IWallpaper prepared)
+        {
+            if (prepared is null || !preparedWallpapers.Remove(prepared))
+                return;
+
+            Logger.Info($"Discarding prepared wallpaper: {prepared.Model.Title}");
+            if (prepared.Pid is int pid)
+                watchdog.Remove(pid);
+            prepared.Close();
+            prepared.Dispose();
+        }
+
+        private void DiscardAllPreparedWallpapers()
+        {
+            foreach (var item in preparedWallpapers.ToList())
+                DiscardPreparedWallpaper(item);
         }
 
         private async void Wallpaper_Loaded(object sender, EventArgs e)
@@ -920,6 +1061,7 @@ namespace Lively.Core
 
         private void CloseAllWallpapers(bool fireEvent)
         {
+            DiscardAllPreparedWallpapers();
             if (Wallpapers.Count > 0)
             {
                 wallpapers.ForEach(x =>
@@ -1292,6 +1434,9 @@ namespace Lively.Core
                             break;
                     }
                 }
+
+                if (e.Action == WallpaperControlAction.SetVolume && e.Display is null)
+                    lastGlobalVolume = e.Volume ?? 0;
             }
             catch (Exception ex)
             {

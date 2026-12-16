@@ -287,6 +287,9 @@ namespace Lively.Grpc.Client
                     }
                 },
                 RestartAfterLockscreen = settings.IsRestartAfterLockscreen,
+                PlaylistEnabled = settings.PlaylistEnabled,
+                PlaylistIntervalMinutes = settings.PlaylistIntervalMinutes,
+                PlaylistShuffle = settings.PlaylistShuffle,
             };
         }
 
@@ -403,6 +406,9 @@ namespace Lively.Grpc.Client
                         settings.SelectedAudioOutputDisplay.WorkingArea.Height),
                 },
                 IsRestartAfterLockscreen = settings.RestartAfterLockscreen,
+                PlaylistEnabled = settings.PlaylistEnabled,
+                PlaylistIntervalMinutes = settings.PlaylistIntervalMinutes,
+                PlaylistShuffle = settings.PlaylistShuffle,
             };
         }
 

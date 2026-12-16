@@ -25,6 +25,15 @@ namespace Lively.Core
         void SendMessageWallpaper(string info_path, IpcMessage msg);
         void SendMessageWallpaper(DisplayMonitor display, string info_path, IpcMessage msg);
         Task SetWallpaperAsync(LibraryModel wallpaper, DisplayMonitor display);
+        /// <summary>
+        /// Load a wallpaper hidden underneath the current one, paused on its first frame. Returns null if not possible.
+        /// </summary>
+        Task<IWallpaper> PrepareWallpaperAsync(LibraryModel wallpaper, DisplayMonitor display);
+        /// <summary>
+        /// Start the prepared wallpaper and remove the one above it without a visible gap. Returns false if it was discarded.
+        /// </summary>
+        Task<bool> CommitPreparedWallpaperAsync(IWallpaper prepared);
+        void DiscardPreparedWallpaper(IWallpaper prepared);
 
         // Screensaver
         void StartScreensaverIdleTimer(uint idleTime);
