@@ -172,10 +172,10 @@ The main purpose of Lively's screensavers is to add another layer of customizati
     <value>Are you sure you want to cancel?</value>
   </data>
   <data name="DescriptionDeleteConfirmation" xml:space="preserve">
-    <value>Are you sure you want to permanently delete this wallpaper from the disk?</value>
+    <value>Delete Lively's copy of this wallpaper? The original file you added from your PC is not deleted.</value>
   </data>
   <data name="DescriptionDeleteConfirmationLibrary" xml:space="preserve">
-    <value>Are you sure you want to delete this wallpaper from the Library?</value>
+    <value>Remove this wallpaper from the Library? Your file is not deleted.</value>
   </data>
   <data name="DragDropFile.Text" xml:space="preserve">
     <value>Simply drag and drop files into here</value>
