@@ -118,7 +118,8 @@ end)
             bool isHwAccel = true,
             bool isWindowed = false,
             TargetColorspaceHintMode colorSpaceMode = TargetColorspaceHintMode.target,
-            bool playToEnd = false)
+            bool playToEnd = false,
+            bool noAudio = false)
         {
             LivelyPropertyCopyPath = livelyPropertyPath;
             var playlistScriptPath = playToEnd ? TryWritePlaylistScript() : null;
@@ -130,6 +131,11 @@ end)
             var cmdArgs = new StringBuilder();
             // Startup volume will be 0
             cmdArgs.Append("--volume=0 ");
+            if (noAudio)
+            {
+                // No sound: select no audio track and use the null output, so no audio device is opened.
+                cmdArgs.Append("--aid=no --ao=null ");
+            }
             // Disable progress message, ref: https://mpv.io/manual/master/#options-msg-level
             cmdArgs.Append("--msg-level=all=info ");
             if (IsPlayToEnd)

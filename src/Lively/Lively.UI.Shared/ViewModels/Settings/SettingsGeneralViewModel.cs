@@ -52,6 +52,7 @@ namespace Lively.UI.Shared.ViewModels
             IsSysTrayIconVisible = userSettings.Settings.SysTrayIcon;
             GlobalWallpaperVolume = userSettings.Settings.AudioVolumeGlobal;
             IsAudioOnlyOnDesktop = userSettings.Settings.AudioOnlyOnDesktop;
+            IsAudioDisabled = userSettings.Settings.AudioDisabled;
             IsReducedMotion = userSettings.Settings.UIMode != LivelyGUIState.normal;
             MoveExistingWallpaperNewDir = userSettings.Settings.WallpaperDirMoveExistingWallpaperNewDir;
             SelectedDisplayAudioOutputIndex = (int)userSettings.Settings.DisplayAudioOutput;
@@ -141,6 +142,24 @@ namespace Lively.UI.Shared.ViewModels
                 SetProperty(ref _globalWallpaperVolume, value);
             }
         }
+
+        private bool _isAudioDisabled;
+        public bool IsAudioDisabled
+        {
+            get => _isAudioDisabled;
+            set
+            {
+                if (userSettings.Settings.AudioDisabled != value)
+                {
+                    userSettings.Settings.AudioDisabled = value;
+                    UpdateSettingsConfigFile();
+                }
+                SetProperty(ref _isAudioDisabled, value);
+                OnPropertyChanged(nameof(IsAudioEnabled));
+            }
+        }
+
+        public bool IsAudioEnabled => !IsAudioDisabled;
 
         private bool _isAudioOnlyOnDesktop;
         public bool IsAudioOnlyOnDesktop

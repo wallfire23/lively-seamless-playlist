@@ -290,6 +290,7 @@ namespace Lively.Grpc.Client
                 PlaylistEnabled = settings.PlaylistEnabled,
                 PlaylistIntervalMinutes = settings.PlaylistIntervalMinutes,
                 PlaylistShuffle = settings.PlaylistShuffle,
+                AudioDisabled = settings.AudioDisabled,
             };
         }
 
@@ -409,6 +410,7 @@ namespace Lively.Grpc.Client
                 PlaylistEnabled = settings.PlaylistEnabled,
                 PlaylistIntervalMinutes = settings.PlaylistIntervalMinutes,
                 PlaylistShuffle = settings.PlaylistShuffle,
+                AudioDisabled = settings.AudioDisabled,
             };
         }
 

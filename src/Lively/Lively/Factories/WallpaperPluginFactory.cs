@@ -102,7 +102,8 @@ namespace Lively.Factories
                                 isWindowed: isWindowed,
                                 userSettings.Settings.VideoTargetColorSpaceMode,
                                 // Playlist advances when the video ends; previews keep looping.
-                                playToEnd: userSettings.Settings.PlaylistEnabled && !isWindowed);
+                                playToEnd: userSettings.Settings.PlaylistEnabled && !isWindowed,
+                                noAudio: userSettings.Settings.AudioDisabled);
                         case LivelyMediaPlayer.vlc:
                             return new VideoVlcPlayer(model.FilePath, 
                                 model, 

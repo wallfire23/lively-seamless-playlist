@@ -389,12 +389,12 @@ namespace Lively.Core.Suspend
 
         private void SetWallpaperVolume(int volume)
         {
-            WallpaperControlChanged?.Invoke(this, new WallpaperControlEventArgs(WallpaperControlAction.SetVolume, null, volume));
+            WallpaperControlChanged?.Invoke(this, new WallpaperControlEventArgs(WallpaperControlAction.SetVolume, null, userSettings.Settings.AudioDisabled ? 0 : volume));
         }
 
         private void SetWallpaperVolume(int volume, DisplayMonitor display)
         {
-            WallpaperControlChanged?.Invoke(this, new WallpaperControlEventArgs(WallpaperControlAction.SetVolume, display, volume));
+            WallpaperControlChanged?.Invoke(this, new WallpaperControlEventArgs(WallpaperControlAction.SetVolume, display, userSettings.Settings.AudioDisabled ? 0 : volume));
         }
 
         private bool IsPauseDueToSystemState()

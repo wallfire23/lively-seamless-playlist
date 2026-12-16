@@ -87,6 +87,7 @@ message SettingsDataModel {
     bool playlist_enabled = 75;
     int32 playlist_interval_minutes = 76;
     bool playlist_shuffle = 77;
+    bool audio_disabled = 78;
 }
 
 message AppRulesSettings {

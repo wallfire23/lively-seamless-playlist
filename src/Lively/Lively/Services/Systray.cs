@@ -38,6 +38,7 @@ namespace Lively.Services
         private readonly IUserSettingsService userSettings;
         private readonly IAppUpdaterService appUpdater;
         private readonly IWallpaperLibraryFactory wallpaperLibraryFactory;
+        private readonly IPlaylistService playlist;
 
         private AppTheme? currentTheme = null;
 
@@ -49,8 +50,10 @@ namespace Lively.Services
             IDisplayManager displayManager,
             IPlayback playbackMonitor,
             IWindowService windowService,
-            IWallpaperLibraryFactory wallpaperLibraryFactory)
+            IWallpaperLibraryFactory wallpaperLibraryFactory,
+            IPlaylistService playlist)
         {
+            this.playlist = playlist;
             this.i18n = i18n;
             this.runner = runner;
             this.desktopCore = desktopCore;
@@ -105,6 +108,15 @@ namespace Lively.Services
             changeWallpaperTrayMenu.Click += async (s, e) => await SetRandomWallpapers();
             notifyIcon.ContextMenuStrip.Items.Add(changeWallpaperTrayMenu);
             trayMenuItems[TrayMenuItem.changeWallpaper] = changeWallpaperTrayMenu;
+
+            var nextInPlaylistTrayMenu = new ToolStripMenuItem(GetMenuItemString(TrayMenuItem.nextInPlaylist), null)
+            {
+                // Shown only while the playlist is on, see ContextMenuStrip_Opening.
+                Visible = userSettings.Settings.PlaylistEnabled,
+            };
+            nextInPlaylistTrayMenu.Click += async (s, e) => await playlist.NextAsync();
+            notifyIcon.ContextMenuStrip.Items.Add(nextInPlaylistTrayMenu);
+            trayMenuItems[TrayMenuItem.nextInPlaylist] = nextInPlaylistTrayMenu;
 
             var customiseWallpaperMenu = new ToolStripMenuItem(GetMenuItemString(TrayMenuItem.customiseWallpaper), null)
             {
@@ -190,6 +202,7 @@ namespace Lively.Services
         private void ContextMenuStrip_Opening(object sender, System.ComponentModel.CancelEventArgs e)
         {
             ContextMenuStrip menuStrip = sender as ContextMenuStrip;
+            trayMenuItems[TrayMenuItem.nextInPlaylist].Visible = userSettings.Settings.PlaylistEnabled;
             if (displayManager.IsMultiScreen())
             {
                 //Finding screen in which cursor is present.
@@ -402,6 +415,7 @@ namespace Lively.Services
                 TrayMenuItem.pauseWallpaper => i18n.GetString("TextPauseWallpapers"),
                 TrayMenuItem.customiseWallpaper => i18n.GetString("TextCustomiseWallpaper"),
                 TrayMenuItem.updateApp => i18n.GetString("TextUpdateChecking"),
+                TrayMenuItem.nextInPlaylist => i18n.GetString("TextNextInPlaylist"),
                 _ => throw new NotImplementedException(),
             };
         }
@@ -416,7 +430,8 @@ namespace Lively.Services
             exitApp,
             pauseWallpaper,
             customiseWallpaper,
-            updateApp
+            updateApp,
+            nextInPlaylist
         }
 
         protected virtual void Dispose(bool disposing)

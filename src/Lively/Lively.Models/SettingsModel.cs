@@ -155,6 +155,11 @@ namespace Lively.Models
         /// </summary>
         public bool PlaylistShuffle { get; set; }
 
+        /// <summary>
+        /// No sound: wallpapers never play audio (video players open no audio output at all).
+        /// </summary>
+        public bool AudioDisabled { get; set; }
+
         public SettingsModel()
         {
             SavedURL = "https://livelywallpaper.net/demo";
@@ -248,6 +253,7 @@ namespace Lively.Models
             PlaylistEnabled = false;
             PlaylistIntervalMinutes = 30;
             PlaylistShuffle = true;
+            AudioDisabled = true;
         }
     }
 }

@@ -113,7 +113,14 @@
                         x:Uid="AudioGroup"
                         Margin="0,0,0,10"
                         FontWeight="SemiBold" />
-                    <controls:SettingsCard x:Uid="Audio" HeaderIcon="{Binding GlobalWallpaperVolume, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource AudioVolumeGlyphConverter}}">
+                    <controls:SettingsCard x:Uid="AudioDisabled">
+                        <controls:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE74F;" />
+                        </controls:SettingsCard.HeaderIcon>
+                        <ToggleSwitch IsOn="{Binding IsAudioDisabled, Mode=TwoWay}" />
+                    </controls:SettingsCard>
+
+                    <controls:SettingsCard x:Uid="Audio" IsEnabled="{Binding IsAudioEnabled, Mode=OneWay}" HeaderIcon="{Binding GlobalWallpaperVolume, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource AudioVolumeGlyphConverter}}">
                         <Slider
                             MinWidth="{StaticResource SettingActionControlMinWidth}"
                             Maximum="100"
@@ -121,7 +128,7 @@
                             Value="{Binding GlobalWallpaperVolume, Mode=TwoWay}" />
                     </controls:SettingsCard>
 
-                    <controls:SettingsExpander x:Uid="DisplayAudioPauseRule" IsExpanded="{Binding IsAudioOutputScreenSelection, Mode=OneWay}">
+                    <controls:SettingsExpander x:Uid="DisplayAudioPauseRule" IsEnabled="{Binding IsAudioEnabled, Mode=OneWay}" IsExpanded="{Binding IsAudioOutputScreenSelection, Mode=OneWay}">
                         <controls:SettingsExpander.HeaderIcon>
                             <FontIcon Glyph="&#xE7f3;" />
                         </controls:SettingsExpander.HeaderIcon>
@@ -141,7 +148,7 @@
                         </controls:SettingsExpander.Items>
                     </controls:SettingsExpander>
 
-                    <controls:SettingsCard ContentAlignment="Left">
+                    <controls:SettingsCard ContentAlignment="Left" IsEnabled="{Binding IsAudioEnabled, Mode=OneWay}">
                         <CheckBox x:Uid="AudioFocused" IsChecked="{Binding IsAudioOnlyOnDesktop, Mode=TwoWay}" />
                     </controls:SettingsCard>
                 </StackPanel>

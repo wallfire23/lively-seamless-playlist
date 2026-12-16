@@ -214,6 +214,7 @@ namespace Lively.RPC
             userSettings.Settings.PlaylistEnabled = req.PlaylistEnabled;
             userSettings.Settings.PlaylistIntervalMinutes = req.PlaylistIntervalMinutes > 0 ? req.PlaylistIntervalMinutes : 30;
             userSettings.Settings.PlaylistShuffle = req.PlaylistShuffle;
+            userSettings.Settings.AudioDisabled = req.AudioDisabled;
             if (isPlaylistTurnedOn)
             {
                 // Start right away; the current wallpaper was loaded looping, the next ones play to the end.
@@ -365,6 +366,7 @@ namespace Lively.RPC
                 PlaylistEnabled = settings.PlaylistEnabled,
                 PlaylistIntervalMinutes = settings.PlaylistIntervalMinutes,
                 PlaylistShuffle = settings.PlaylistShuffle,
+                AudioDisabled = settings.AudioDisabled,
             };
             return Task.FromResult(resp);
         }
