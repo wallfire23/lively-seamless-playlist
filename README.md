@@ -1,3 +1,16 @@
+> [!NOTE]
+> **Unofficial fork.** This is a modified version of [Lively Wallpaper](https://github.com/lively-community/lively) by rocksdanister / the Lively community, licensed under [GPL-3.0](LICENSE). It is not affiliated with or endorsed by the Lively project. For the official app, visit [livelywallpaper.net](https://livelywallpaper.net).
+>
+> **Changes in this fork** (December 2026), on the `seamless-playlist` branch:
+> - **Wallpaper playlist:** play every wallpaper in the library, shuffled, each once per pass. Clips added mid-pass join the current pass.
+> - **Seamless video switching:** each video plays to its end, and the next one is loaded and its first frame drawn in advance, then swapped in with no black frame or close/open in between.
+> - **No sound setting** (on by default): video wallpapers open no audio output at all.
+> - **Next in Playlist** item in the tray menu.
+> - **Clearer delete prompt:** explains that Delete removes only Lively's own copy, not the original file.
+> - `dev-build.ps1`: builds the core and the app and assembles a runnable dev copy.
+>
+> These changes were written with AI assistance (Claude Code) and directed and tested by the fork's owner.
+
 
 <p align="center">
   <img alt="Files Logo" src="resources/figma_promo_16x9.jpg" width="450" />
